@@ -1,0 +1,6 @@
+.extras-row,
+.collapse,
+#show_all_details,
+#hide_all_details {
+  display: none !important;
+}
