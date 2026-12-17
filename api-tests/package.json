@@ -1,0 +1,15 @@
+{
+  "name": "unikclo-api-tests",
+  "version": "1.0.0",
+  "description": "Unikclo Backend API Automation Tests (Postman + Newman + HTML Extra Report)",
+  "type": "module",
+  "scripts": {
+    "test:m01-m03": "node scripts/run_m01_m02_m03.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
+

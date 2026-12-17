@@ -1,0 +1,21 @@
+# Secrets & Environment
+.env
+.env.*
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Python & Pytest
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

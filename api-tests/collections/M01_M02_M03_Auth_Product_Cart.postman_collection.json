@@ -1,0 +1,2503 @@
+{
+  "info": {
+    "name": "Unikclo Backend API - Full 35 Test Cases (M01, M02, M03)",
+    "description": "Bộ 35 Test Case kiểm thử Backend API Unikclo (Module 01 Auth & JWT: 14 TC, Module 02 Product & Soft Delete: 12 TC, Module 03 Cart & Cleanup: 9 TC) khớp 1-1 với AIO Tests và 11 Jira Stories (UW-10, UW-62..64, UW-11, UW-65..67, UW-12, UW-68..69).\n\nHƯỚNG DẪN CHẠY NHANH:\n1. Mở tab Variables của Collection -> điền {{baseUrl}} (URL Backend Vercel, không có dấu / cuối), {{adminEmail}} và {{adminPassword}}.\n2. Mở TC-M02-05 (chọn 1 ảnh ở Body -> form-data -> image1) và TC-M02-06 (chọn 4 ảnh image1..image4) để test upload Cloudinary.\n3. Bấm Run collection (hoặc chạy lần lượt M01 -> M02 -> M03). Toàn bộ sản phẩm thử nghiệm đều dùng tiền tố [TEST] riêng nên không làm hỏng dữ liệu thật của shop.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://your-backend.vercel.app",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userPassword",
+      "value": "12345678",
+      "type": "string"
+    },
+    {
+      "key": "userAEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userBEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userBToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "deletedProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testProduct1Name",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testProduct1Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testProduct2Name",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testProduct2Id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "M01 - Auth & JWT (14 TC)",
+      "description": "Epic UW-59 | Stories: UW-10 (TC 01-06), UW-62 (TC 07-09), UW-63 (TC 10-11), UW-64 (TC 12-14).",
+      "item": [
+        {
+          "name": "TC-M01-01 | [UW-10] Đăng ký tài khoản User hợp lệ (Happy Path)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "description": "Story UW-10: Đăng ký User mới hợp lệ, kiểm tra HTTP 200, success: true, cấp JWT token và tự lưu vào {{userToken}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen Van A\",\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.collectionVariables.set('userAEmail', 'user_m01_01_' + ts + '@unikclo.vn');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Đăng ký thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test('Trả về JWT token hợp lệ và lưu vào {{userToken}}', function () {",
+                  "    pm.expect(json.token).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.token.split('.').length).to.eql(3);",
+                  "    pm.collectionVariables.set('userToken', json.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-02 | [UW-10] Đăng ký User với mật khẩu đúng giá trị biên 8 ký tự",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "description": "Story UW-10: Mật khẩu dài đúng 8 ký tự ('12345678'). Đồng thời lưu {{userBToken}} cho tài khoản User B để dùng ở TC-M03-08.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bien 8 Ky Tu\",\n  \"email\": \"{{userBEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.collectionVariables.set('userBEmail', 'user_m01_02_' + ts + '@unikclo.vn');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Đăng ký biên 8 ký tự thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.token).to.be.a('string').and.not.be.empty;",
+                  "    pm.collectionVariables.set('userBToken', json.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-03 | [UW-10] Đăng ký thất bại khi mật khẩu quá ngắn (7 ký tự)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "description": "Story UW-10: Mật khẩu 7 ký tự bị từ chối với message 'Password must be at least 8 characters'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mat Khau Ngan\",\n  \"email\": \"{{tempEmail}}\",\n  \"password\": \"1234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tempEmail', 'user_m01_03_' + Date.now() + '@unikclo.vn');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: Password must be at least 8 characters', function () {",
+                  "    pm.expect(json.message).to.eql('Password must be at least 8 characters');",
+                  "});",
+                  "pm.test('Không cấp token', function () {",
+                  "    pm.expect(json.token).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-04 | [UW-10] Đăng ký thất bại khi email sai định dạng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "description": "Story UW-10: Email sai định dạng bị từ chối bởi validator.isEmail.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Email Sai\",\n  \"email\": \"abc.com\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: Please enter a valid email', function () {",
+                  "    pm.expect(json.message).to.eql('Please enter a valid email');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-05 | [UW-10] Đăng ký thất bại khi email đã tồn tại",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "description": "Story UW-10: Dùng lại {{userAEmail}} đã đăng ký ở TC-M01-01 để kiểm tra chặn trùng lặp.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Trung Email\",\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: User already exists', function () {",
+                  "    pm.expect(json.message).to.eql('User already exists');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-06 | [UW-10] Đăng ký thất bại khi thiếu trường bắt buộc (name)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register"
+              ]
+            },
+            "description": "Story UW-10: Thiếu trường name -> Mongoose báo lỗi validation (lưu ý: userController catch block hiện trả key 'succes' thay vì 'success').",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tempEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tempEmail', 'user_m01_06_' + Date.now() + '@unikclo.vn');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Phản hồi báo lỗi (success/succes: false)', function () {",
+                  "    pm.expect(json.success === false || json.succes === false).to.eql(true);",
+                  "});",
+                  "pm.test('Có message lỗi validation và không trả token', function () {",
+                  "    pm.expect(json.message).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.token).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-07 | [UW-62] Đăng nhập tài khoản User hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "login"
+              ]
+            },
+            "description": "Story UW-62: Đăng nhập bằng tài khoản User A, xác minh JWT chứa payload { id } và cập nhật {{userToken}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Đăng nhập thành công và trả về JWT hợp lệ', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.token).to.be.a('string').and.not.be.empty;",
+                  "    pm.collectionVariables.set('userToken', json.token);",
+                  "});",
+                  "pm.test('Giải mã payload JWT có chứa trường id', function () {",
+                  "    const parts = json.token.split('.');",
+                  "    pm.expect(parts.length).to.eql(3);",
+                  "    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');",
+                  "    const decoded = typeof Buffer !== 'undefined' ? Buffer.from(b64, 'base64').toString('utf8') : atob(b64);",
+                  "    const payload = JSON.parse(decoded);",
+                  "    pm.expect(payload.id).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-08 | [UW-62] Đăng nhập thất bại khi email chưa đăng ký",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "login"
+              ]
+            },
+            "description": "Story UW-62: Email chưa tồn tại trong DB.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"khongtontai_unikclo_999@unikclo.vn\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: User does not exists', function () {",
+                  "    pm.expect(json.message).to.eql('User does not exists');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-09 | [UW-62] Đăng nhập thất bại khi nhập sai mật khẩu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "login"
+              ]
+            },
+            "description": "Story UW-62: Email đúng nhưng sai mật khẩu.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"sai_mat_khau\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: Invalid password và không cấp token', function () {",
+                  "    pm.expect(json.message).to.eql('Invalid password');",
+                  "    pm.expect(json.token).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-10 | [UW-63] Đăng nhập tài khoản Admin hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "admin"
+              ]
+            },
+            "description": "Story UW-63: Điền {{adminEmail}} và {{adminPassword}} trong tab Variables của Collection trước khi chạy.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Đăng nhập Admin thành công (nhớ điền adminEmail & adminPassword trong Variables)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.token).to.be.a('string').and.not.be.empty;",
+                  "    pm.collectionVariables.set('adminToken', json.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-11 | [UW-63] Đăng nhập Admin thất bại khi dùng tài khoản User thường",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "admin"
+              ]
+            },
+            "description": "Story UW-63: Dùng tài khoản khách hàng thường gọi /api/user/admin phải bị từ chối.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userAEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: Invalid email or password và không cấp quyền quản trị', function () {",
+                  "    pm.expect(json.message).to.eql('Invalid email or password');",
+                  "    pm.expect(json.token).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-12 | [UW-64] Middleware authUser chặn truy cập khi thiếu token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/get",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "get"
+              ]
+            },
+            "description": "Story UW-64: Không gửi header token hay Authorization.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Bị authUser chặn (success: false)', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: Not Authorized, Login Again', function () {",
+                  "    pm.expect(json.message).to.eql('Not Authorized, Login Again');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-13 | [UW-64] Middleware authUser xử lý an toàn token sai chữ ký (invalid signature)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjEyMyJ9.invalid_sig"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/get",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "get"
+              ]
+            },
+            "description": "Story UW-64: Gửi JWT sai chữ ký, xác minh server không crash và trả về success: false + invalidToken: true.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200 (server không crash 500)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false và invalidToken: true', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.invalidToken).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M01-14 | [UW-64] Chuẩn hóa Bearer trong authUser & chặn User token gọi API Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/get",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "get"
+              ]
+            },
+            "description": "Story UW-64: (1) Gửi Authorization: Bearer {{userToken}} tới /api/cart/get -> thành công. (2) Script tự gọi tiếp POST /api/order/list với token = {{userToken}} -> bị adminAuth từ chối.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Yêu cầu 1: authUser chuẩn hóa tiền tố Bearer và trả success: true + cartData', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.cartData).to.be.an('object');",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/order/list',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('Yêu cầu 2: adminAuth chặn userToken gọi /api/order/list', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const r = res.json();",
+                  "        pm.expect(r.success).to.eql(false);",
+                  "        pm.expect(r.message).to.eql('Not Authorized Login Again');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M02 - Product & Soft Delete (12 TC)",
+      "description": "Epic UW-60 | Stories: UW-11 (TC 01-04), UW-65 (TC 05-07), UW-66 (TC 08-09), UW-67 (TC 10-12).",
+      "item": [
+        {
+          "name": "TC-M02-01 | [UW-11] Lấy danh sách sản phẩm công khai (chỉ SP đang bán)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "list"
+              ]
+            },
+            "description": "Story UW-11: Gọi công khai không cần token, kiểm tra không có sản phẩm nào isDeleted === true và tự lưu {{activeProductId}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: true và mảng products', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.products).to.be.an('array');",
+                  "});",
+                  "pm.test('Không có sản phẩm đã Soft Delete (isDeleted: true) trong danh sách', function () {",
+                  "    const hasDeleted = json.products.some(p => p.isDeleted === true);",
+                  "    pm.expect(hasDeleted).to.eql(false);",
+                  "});",
+                  "if (json.products && json.products.length > 0) {",
+                  "    const realProd = json.products.find(p => !String(p.name || '').startsWith('[TEST]')) || json.products[0];",
+                  "    pm.collectionVariables.set('activeProductId', realProd._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-02 | [UW-11] Lấy thông tin chi tiết 1 sản phẩm đang kinh doanh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/single",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "single"
+              ]
+            },
+            "description": "Story UW-11: Lấy chi tiết sản phẩm {{activeProductId}} đang kinh doanh.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{activeProductId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: true và đầy đủ thuộc tính sản phẩm', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.product).to.be.an('object').and.not.be.null;",
+                  "    pm.expect(json.product).to.include.keys('name', 'description', 'price', 'image', 'category', 'subCategory', 'sizes');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-03 | [UW-11] Lấy thông tin chi tiết sản phẩm đã Soft Delete (trả null)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/single",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "single"
+              ]
+            },
+            "description": "Story UW-11: Pre-request tự tạo 1 SP tạm '[TEST] SoftDel M02-03' và ngừng bán nếu chưa có {{deletedProductId}}, sau đó kiểm tra /api/product/single trả về product: null.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{deletedProductId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const existingDeleted = pm.collectionVariables.get('deletedProductId');",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const adminToken = pm.collectionVariables.get('adminToken');",
+                  "if (!existingDeleted && adminToken) {",
+                  "    const tmpName = '[TEST] SoftDel M02-03 ' + Date.now();",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + '/api/product/add',",
+                  "        method: 'POST',",
+                  "        header: { 'token': adminToken },",
+                  "        body: {",
+                  "            mode: 'formdata',",
+                  "            formdata: [",
+                  "                { key: 'name', value: tmpName, type: 'text' },",
+                  "                { key: 'description', value: 'SP tam de test soft delete', type: 'text' },",
+                  "                { key: 'price', value: '150000', type: 'text' },",
+                  "                { key: 'category', value: 'Men', type: 'text' },",
+                  "                { key: 'subCategory', value: 'Topwear', type: 'text' },",
+                  "                { key: 'sizes', value: '[\"M\"]', type: 'text' },",
+                  "                { key: 'bestSeller', value: 'false', type: 'text' }",
+                  "            ]",
+                  "        }",
+                  "    }, function () {",
+                  "        pm.sendRequest({ url: baseUrl + '/api/product/list', method: 'GET' }, function (err, listRes) {",
+                  "            if (!err) {",
+                  "                const found = (listRes.json().products || []).find(p => p.name === tmpName);",
+                  "                if (found) {",
+                  "                    pm.collectionVariables.set('deletedProductId', found._id);",
+                  "                    pm.sendRequest({",
+                  "                        url: baseUrl + '/api/product/remove',",
+                  "                        method: 'POST',",
+                  "                        header: { 'Content-Type': 'application/json', 'token': adminToken },",
+                  "                        body: { mode: 'raw', raw: JSON.stringify({ id: found._id }) }",
+                  "                    }, function () {});",
+                  "                }",
+                  "            }",
+                  "        });",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: true và product là null (không trả dữ liệu mở bán)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.product).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-04 | [UW-11] Lấy chi tiết SP thất bại khi productId sai định dạng ObjectId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/single",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "single"
+              ]
+            },
+            "description": "Story UW-11: productId không hợp lệ -> trả success: false, server không crash.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200 (server không crash)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false kèm message lỗi', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-05 | [UW-65] Admin thêm sản phẩm mới hợp lệ với 1 hình ảnh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "add"
+              ]
+            },
+            "description": "Story UW-65: Trước khi chạy, vào tab Body -> form-data -> chọn 1 file ảnh thật cho trường image1. Script tự lưu ID sản phẩm vừa tạo vào {{testProduct1Id}} để dùng an toàn cho TC-M02-08, 09, 10 (không ảnh hưởng sản phẩm thật của shop).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "{{testProduct1Name}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Mo ta san pham test M02-05",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "250000",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "Men",
+                  "type": "text"
+                },
+                {
+                  "key": "subCategory",
+                  "value": "Topwear",
+                  "type": "text"
+                },
+                {
+                  "key": "sizes",
+                  "value": "[\"S\",\"M\"]",
+                  "type": "text"
+                },
+                {
+                  "key": "bestSeller",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "image1",
+                  "type": "file",
+                  "src": "fixtures/test_img_1.png",
+                  "description": "CHỌN 1 FILE ẢNH PNG/JPG TỪ MÁY TÍNH TẠI ĐÂY TRƯỚC KHI CHẠY (mặc định dùng fixtures/test_img_1.png cho Newman)"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('testProduct1Name', '[TEST] Ao Thun M02-05 ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Thêm sản phẩm thành công (success: true, Product Added)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql('Product Added');",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const targetName = pm.collectionVariables.get('testProduct1Name');",
+                  "pm.sendRequest({ url: baseUrl + '/api/product/list', method: 'GET' }, function (err, listRes) {",
+                  "    pm.test('Xác minh sản phẩm lưu đúng kiểu dữ liệu (Number price, Array sizes, isDeleted: false)', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const found = (listRes.json().products || []).find(p => p.name === targetName);",
+                  "        pm.expect(found, 'Tìm thấy sản phẩm vừa thêm').to.be.an('object');",
+                  "        pm.collectionVariables.set('testProduct1Id', found._id);",
+                  "        pm.expect(found.price).to.eql(250000);",
+                  "        pm.expect(found.sizes).to.eql(['S', 'M']);",
+                  "        pm.expect(found.isDeleted).to.not.eql(true);",
+                  "    });",
+                  "    pm.test('Đã tải lên 1 ảnh Cloudinary hợp lệ (nếu FAIL hãy chọn file ở Body -> form-data -> image1)', function () {",
+                  "        const found = (listRes.json().products || []).find(p => p.name === targetName);",
+                  "        pm.expect(found.image).to.be.an('array').with.lengthOf(1);",
+                  "        pm.expect(found.image[0]).to.include('res.cloudinary.com');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-06 | [UW-65] Admin thêm sản phẩm đủ 4 hình ảnh và bestSeller = true",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "add"
+              ]
+            },
+            "description": "Story UW-65: Trước khi chạy, chọn đủ 4 file ảnh cho image1..image4 ở Body -> form-data. Script lưu ID vào {{testProduct2Id}} để dùng an toàn cho TC-M02-12 và TC-M03-08.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "{{testProduct2Name}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Mo ta san pham test 4 anh M02-06",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "450000",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "Women",
+                  "type": "text"
+                },
+                {
+                  "key": "subCategory",
+                  "value": "Winterwear",
+                  "type": "text"
+                },
+                {
+                  "key": "sizes",
+                  "value": "[\"S\",\"M\",\"L\",\"XL\"]",
+                  "type": "text"
+                },
+                {
+                  "key": "bestSeller",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "image1",
+                  "type": "file",
+                  "src": "fixtures/test_img_1.png",
+                  "description": "Chọn file ảnh 1"
+                },
+                {
+                  "key": "image2",
+                  "type": "file",
+                  "src": "fixtures/test_img_2.png",
+                  "description": "Chọn file ảnh 2"
+                },
+                {
+                  "key": "image3",
+                  "type": "file",
+                  "src": "fixtures/test_img_3.png",
+                  "description": "Chọn file ảnh 3"
+                },
+                {
+                  "key": "image4",
+                  "type": "file",
+                  "src": "fixtures/test_img_4.png",
+                  "description": "Chọn file ảnh 4"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('testProduct2Name', '[TEST] Ao Khoac M02-06 ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Thêm sản phẩm 4 ảnh thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const targetName = pm.collectionVariables.get('testProduct2Name');",
+                  "pm.sendRequest({ url: baseUrl + '/api/product/list', method: 'GET' }, function (err, listRes) {",
+                  "    pm.test('Trường bestSeller lưu boolean true và lưu {{testProduct2Id}}', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const found = (listRes.json().products || []).find(p => p.name === targetName);",
+                  "        pm.expect(found).to.be.an('object');",
+                  "        pm.collectionVariables.set('testProduct2Id', found._id);",
+                  "        pm.expect(found.bestSeller).to.eql(true);",
+                  "    });",
+                  "    pm.test('Có đủ 4 URL ảnh Cloudinary (nếu FAIL hãy chọn đủ 4 file ở image1..image4)', function () {",
+                  "        const found = (listRes.json().products || []).find(p => p.name === targetName);",
+                  "        pm.expect(found.image).to.be.an('array').with.lengthOf(4);",
+                  "        found.image.forEach(url => pm.expect(url).to.include('res.cloudinary.com'));",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-07 | [UW-65] Chặn truy cập trái phép khi thêm SP (không token & dùng userToken)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "add"
+              ]
+            },
+            "description": "Story UW-65: Request chính gửi không có token; script tự gọi thêm Case 2 với token = {{userToken}}.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "[TEST] Trai Phep",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Test chan quyen",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "100000",
+                  "type": "text"
+                },
+                {
+                  "key": "category",
+                  "value": "Men",
+                  "type": "text"
+                },
+                {
+                  "key": "subCategory",
+                  "value": "Topwear",
+                  "type": "text"
+                },
+                {
+                  "key": "sizes",
+                  "value": "[\"M\"]",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Case 1 (Không token): bị adminAuth chặn (success: false)', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql('Not Authorized Login Again');",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/product/add',",
+                  "    method: 'POST',",
+                  "    header: { 'token': userToken },",
+                  "    body: { mode: 'formdata', formdata: [{ key: 'name', value: '[TEST] UserToken', type: 'text' }] }",
+                  "}, function (err, res) {",
+                  "    pm.test('Case 2 (Dùng userToken): bị adminAuth chặn (success: false)', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const r = res.json();",
+                  "        pm.expect(r.success).to.eql(false);",
+                  "        pm.expect(r.message).to.eql('Not Authorized Login Again');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-08 | [UW-66] Admin cập nhật một phần thông tin sản phẩm (Partial Update)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/single",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "single"
+              ]
+            },
+            "description": "Story UW-66: Chỉ cập nhật name và price cho {{testProduct1Id}}; các trường khác (category, description, sizes...) giữ nguyên.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{testProduct1Id}}\",\n  \"name\": \"[TEST] Ao Thun Updated\",\n  \"price\": 299000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Cập nhật thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.product).to.be.an('object');",
+                  "});",
+                  "pm.test('Chỉ cập nhật name & price, giữ nguyên các trường còn lại', function () {",
+                  "    pm.expect(json.product.name).to.eql('[TEST] Ao Thun Updated');",
+                  "    pm.expect(json.product.price).to.eql(299000);",
+                  "    pm.expect(json.product.category).to.eql('Men');",
+                  "    pm.expect(json.product.subCategory).to.eql('Topwear');",
+                  "    pm.expect(json.product.sizes).to.eql(['S', 'M']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-09 | [UW-66] Admin cập nhật SP thất bại (thiếu id, id không tồn tại, sizes sai JSON)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/single",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "single"
+              ]
+            },
+            "description": "Story UW-66: Request chính test Case 1 (thiếu id); test script tự gọi tiếp Case 2 (id không tồn tại) và Case 3 (sizes sai JSON).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 200000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Case 1 (Thiếu id): trả success: false và message tiếng Việt', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql('Vui lòng cung cấp ID sản phẩm cần sửa');",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const adminToken = pm.collectionVariables.get('adminToken');",
+                  "const pid = pm.collectionVariables.get('testProduct1Id') || pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/product/single',",
+                  "    method: 'PUT',",
+                  "    header: { 'Content-Type': 'application/json', 'token': adminToken },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ id: '64b000000000000000000000', price: 200000 }) }",
+                  "}, function (err, res) {",
+                  "    pm.test('Case 2 (ID không tồn tại): trả success: false, Không tìm thấy sản phẩm', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const r = res.json();",
+                  "        pm.expect(r.success).to.eql(false);",
+                  "        pm.expect(r.message).to.eql('Không tìm thấy sản phẩm');",
+                  "    });",
+                  "});",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/product/single',",
+                  "    method: 'PUT',",
+                  "    header: { 'Content-Type': 'application/json', 'token': adminToken },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ id: pid, sizes: '{bad_json' }) }",
+                  "}, function (err, res) {",
+                  "    pm.test('Case 3 (sizes sai JSON): trả success: false, Định dạng sizes không hợp lệ.', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const r = res.json();",
+                  "        pm.expect(r.success).to.eql(false);",
+                  "        pm.expect(r.message).to.eql('Định dạng sizes không hợp lệ.');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-10 | [UW-67] Admin ngừng kinh doanh (Soft Delete) sản phẩm hợp lệ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "remove"
+              ]
+            },
+            "description": "Story UW-67: Soft Delete sản phẩm test {{testProduct1Id}} (không đụng sản phẩm thật), kiểm tra biến mất khỏi /list và /single trả null.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{testProduct1Id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "const removedId = pm.collectionVariables.get('testProduct1Id');",
+                  "pm.test('Ngừng kinh doanh thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.collectionVariables.set('deletedProductId', removedId);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "pm.sendRequest({ url: baseUrl + '/api/product/list', method: 'GET' }, function (err, listRes) {",
+                  "    pm.test('Sản phẩm đã biến mất khỏi GET /api/product/list', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const exists = (listRes.json().products || []).some(p => p._id === removedId);",
+                  "        pm.expect(exists).to.eql(false);",
+                  "    });",
+                  "});",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/product/single',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ productId: removedId }) }",
+                  "}, function (err, singleRes) {",
+                  "    pm.test('POST /api/product/single trả về product: null', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(singleRes.json().product).to.be.null;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-11 | [UW-67] Admin ngừng kinh doanh thất bại khi thiếu id hoặc id không tồn tại",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "remove"
+              ]
+            },
+            "description": "Story UW-67: Request chính test Case 1 (body rỗng {}); script gọi thêm Case 2 (ObjectId không tồn tại).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Case 1 (Thiếu id): success: false, Vui lòng cung cấp ID sản phẩm', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql('Vui lòng cung cấp ID sản phẩm');",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const adminToken = pm.collectionVariables.get('adminToken');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/product/remove',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': adminToken },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ id: '64b000000000000000000000' }) }",
+                  "}, function (err, res) {",
+                  "    pm.test('Case 2 (ID không tồn tại): success: false, Không tìm thấy sản phẩm', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const r = res.json();",
+                  "        pm.expect(r.success).to.eql(false);",
+                  "        pm.expect(r.message).to.eql('Không tìm thấy sản phẩm');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M02-12 | [UW-67] Chặn User thường gọi API ngừng kinh doanh sản phẩm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "remove"
+              ]
+            },
+            "description": "Story UW-67: Dùng {{userToken}} gọi /api/product/remove phải bị adminAuth từ chối và sản phẩm vẫn đang kinh doanh.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{activeProductId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Bị adminAuth từ chối (success: false)', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql('Not Authorized Login Again');",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const pid = pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/product/single',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ productId: pid }) }",
+                  "}, function (err, res) {",
+                  "    pm.test('Sản phẩm vẫn còn đang kinh doanh (không bị xóa)', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.json().product).to.be.an('object').and.not.be.null;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M03 - Cart & Cleanup (9 TC)",
+      "description": "Epic UW-61 | Stories: UW-12 (TC 01-05), UW-68 (TC 06-07), UW-69 (TC 08-09).",
+      "item": [
+        {
+          "name": "TC-M03-01 | [UW-12] Thêm sản phẩm đang kinh doanh vào giỏ hàng trống",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "add"
+              ]
+            },
+            "description": "Story UW-12: Thêm {{activeProductId}} size M vào giỏ hàng User A, kiểm tra cartData[id]['M'] === 1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{activeProductId}}\",\n  \"size\": \"M\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Thêm vào giỏ thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const pid = pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/cart/get',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('cartData[activeProductId][\"M\"] === 1', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.json().cartData[pid]['M']).to.eql(1);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-02 | [UW-12] Thêm trùng sản phẩm và trùng kích cỡ vào giỏ hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "add"
+              ]
+            },
+            "description": "Story UW-12: Thêm tiếp cùng sản phẩm và cùng size M -> số lượng tăng lên 2.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{activeProductId}}\",\n  \"size\": \"M\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Thêm trùng SP + trùng size thành công', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const pid = pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/cart/get',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('Số lượng cartData[activeProductId][\"M\"] tăng lên 2', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.json().cartData[pid]['M']).to.eql(2);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-03 | [UW-12] Thêm trùng sản phẩm nhưng khác kích cỡ vào giỏ hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "add"
+              ]
+            },
+            "description": "Story UW-12: Thêm cùng sản phẩm nhưng size L -> giỏ lưu đồng thời M: 2 và L: 1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{activeProductId}}\",\n  \"size\": \"L\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Thêm size L thành công', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const pid = pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/cart/get',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('Giỏ hàng lưu song song M: 2 và L: 1', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const item = res.json().cartData[pid];",
+                  "        pm.expect(item['M']).to.eql(2);",
+                  "        pm.expect(item['L']).to.eql(1);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-04 | [UW-12] Chặn thêm sản phẩm đã ngừng kinh doanh (Soft Delete) vào giỏ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "add"
+              ]
+            },
+            "description": "Story UW-12: Dùng {{deletedProductId}} (đã Soft Delete ở M02) -> bị chặn với thông báo tiếng Việt.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{deletedProductId}}\",\n  \"size\": \"M\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: Sản phẩm này đã ngừng kinh doanh', function () {",
+                  "    pm.expect(json.message).to.eql('Sản phẩm này đã ngừng kinh doanh');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-05 | [UW-12] Chặn thêm giỏ hàng khi itemId sai định dạng ObjectId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "add"
+              ]
+            },
+            "description": "Story UW-12: itemId sai định dạng MongoDB ObjectId -> trả 'Sản phẩm không hợp lệ'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"not-an-id\",\n  \"size\": \"M\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về success: false', function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test('Message đúng: Sản phẩm không hợp lệ', function () {",
+                  "    pm.expect(json.message).to.eql('Sản phẩm không hợp lệ');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-06 | [UW-68] Cập nhật số lượng sản phẩm trong giỏ hàng lên 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/update",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "update"
+              ]
+            },
+            "description": "Story UW-68: Cập nhật size M lên quantity = 4 và xác minh qua /api/cart/get.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{activeProductId}}\",\n  \"size\": \"M\",\n  \"quantity\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Cập nhật giỏ thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const pid = pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/cart/get',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('DB lưu cartData[activeProductId][\"M\"] === 4', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.json().cartData[pid]['M']).to.eql(4);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-07 | [UW-68] Xóa mục sản phẩm khỏi giỏ bằng cách cập nhật quantity = 0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/update",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "update"
+              ]
+            },
+            "description": "Story UW-68: Đặt size M = 0 -> xóa key M (giữ L); sau đó script đặt tiếp size L = 0 -> xóa luôn key sản phẩm khỏi cartData.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{activeProductId}}\",\n  \"size\": \"M\",\n  \"quantity\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Cập nhật quantity = 0 cho size M thành công', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const pid = pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/cart/get',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('Key size \"M\" đã bị xóa, size \"L\" vẫn còn 1', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const item = res.json().cartData[pid];",
+                  "        pm.expect(item['M']).to.be.undefined;",
+                  "        pm.expect(item['L']).to.eql(1);",
+                  "    });",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + '/api/cart/update',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ itemId: pid, size: 'L', quantity: 0 }) }",
+                  "    }, function () {",
+                  "        pm.sendRequest({",
+                  "            url: baseUrl + '/api/cart/get',",
+                  "            method: 'POST',",
+                  "            header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "            body: { mode: 'raw', raw: '{}' }",
+                  "        }, function (err2, res2) {",
+                  "            pm.test('Khi không còn size nào, xóa luôn key itemId khỏi cartData', function () {",
+                  "                pm.expect(err2).to.be.null;",
+                  "                pm.expect(res2.json().cartData[pid]).to.be.undefined;",
+                  "            });",
+                  "        });",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-08 | [UW-69] Tự động dọn cartData của mọi User khi Admin ngừng bán sản phẩm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "remove"
+              ]
+            },
+            "description": "Story UW-69: Pre-request tự thêm SP X ({{testProduct2Id}}) & SP Y ({{activeProductId}}) vào giỏ của cả User A và User B. Request chính Admin ngừng bán SP X. Test script xác minh SP X bị $unset khỏi cả 2 giỏ trong khi SP Y vẫn còn nguyên.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{testProduct2Id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const adminToken = pm.collectionVariables.get('adminToken');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const userBToken = pm.collectionVariables.get('userBToken');",
+                  "const prodY = pm.collectionVariables.get('activeProductId');",
+                  "let prodX = pm.collectionVariables.get('testProduct2Id');",
+                  "function seedBothCarts(xId) {",
+                  "    const calls = [",
+                  "        { tok: userToken, id: xId },",
+                  "        { tok: userToken, id: prodY },",
+                  "        { tok: userBToken, id: xId },",
+                  "        { tok: userBToken, id: prodY }",
+                  "    ].filter(c => c.tok && c.id);",
+                  "    function runNext(idx) {",
+                  "        if (idx >= calls.length) return;",
+                  "        const c = calls[idx];",
+                  "        pm.sendRequest({",
+                  "            url: baseUrl + '/api/cart/add',",
+                  "            method: 'POST',",
+                  "            header: { 'Content-Type': 'application/json', 'token': c.tok },",
+                  "            body: { mode: 'raw', raw: JSON.stringify({ itemId: c.id, size: 'M' }) }",
+                  "        }, function () { runNext(idx + 1); });",
+                  "    }",
+                  "    runNext(0);",
+                  "}",
+                  "if (prodX) {",
+                  "    seedBothCarts(prodX);",
+                  "} else if (adminToken) {",
+                  "    const tmpName = '[TEST] ProductX M03-08 ' + Date.now();",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + '/api/product/add',",
+                  "        method: 'POST',",
+                  "        header: { 'token': adminToken },",
+                  "        body: {",
+                  "            mode: 'formdata',",
+                  "            formdata: [",
+                  "                { key: 'name', value: tmpName, type: 'text' },",
+                  "                { key: 'description', value: 'SP X tam de test don gio hang', type: 'text' },",
+                  "                { key: 'price', value: '199000', type: 'text' },",
+                  "                { key: 'category', value: 'Men', type: 'text' },",
+                  "                { key: 'subCategory', value: 'Topwear', type: 'text' },",
+                  "                { key: 'sizes', value: '[\"M\"]', type: 'text' },",
+                  "                { key: 'bestSeller', value: 'false', type: 'text' }",
+                  "            ]",
+                  "        }",
+                  "    }, function () {",
+                  "        pm.sendRequest({ url: baseUrl + '/api/product/list', method: 'GET' }, function (err, listRes) {",
+                  "            if (!err) {",
+                  "                const found = (listRes.json().products || []).find(p => p.name === tmpName);",
+                  "                if (found) {",
+                  "                    pm.collectionVariables.set('testProduct2Id', found._id);",
+                  "                    seedBothCarts(found._id);",
+                  "                }",
+                  "            }",
+                  "        });",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Admin ngừng kinh doanh SP X thành công (success: true)', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const userBToken = pm.collectionVariables.get('userBToken');",
+                  "const prodX = pm.collectionVariables.get('testProduct2Id');",
+                  "const prodY = pm.collectionVariables.get('activeProductId');",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/cart/get',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('User A: SP X bị tự động gỡ ($unset), SP Y vẫn giữ nguyên', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const cart = res.json().cartData;",
+                  "        pm.expect(cart[prodX]).to.be.undefined;",
+                  "        pm.expect(cart[prodY]['M']).to.be.at.least(1);",
+                  "    });",
+                  "});",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + '/api/cart/get',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'token': userBToken },",
+                  "    body: { mode: 'raw', raw: '{}' }",
+                  "}, function (err, res) {",
+                  "    pm.test('User B: SP X bị tự động gỡ ($unset), SP Y vẫn giữ nguyên', function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        const cart = res.json().cartData;",
+                  "        pm.expect(cart[prodX]).to.be.undefined;",
+                  "        pm.expect(cart[prodY]['M']).to.be.at.least(1);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-M03-09 | [UW-69] API getUserCart tự động lọc sạch sản phẩm ma (ID không tồn tại / rác)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "token",
+                "value": "{{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/get",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "get"
+              ]
+            },
+            "description": "Story UW-69: Pre-request tự chèn 2 key rác ('64b000000000000000000999' và 'ghost-invalid-id') vào cartData qua /api/cart/update (không cần sửa tay DB). Request chính gọi /api/cart/get và kiểm tra cả 2 key rác đều bị lọc sạch.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const userToken = pm.collectionVariables.get('userToken');",
+                  "const ghosts = ['64b000000000000000000999', 'ghost-invalid-id'];",
+                  "function injectNext(idx) {",
+                  "    if (idx >= ghosts.length) return;",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + '/api/cart/update',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json', 'token': userToken },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ itemId: ghosts[idx], size: 'M', quantity: 1 }) }",
+                  "    }, function () { injectNext(idx + 1); });",
+                  "}",
+                  "injectNext(0);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP Status là 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "const prodY = pm.collectionVariables.get('activeProductId');",
+                  "pm.test('Trả về success: true và lọc sạch hoàn toàn ID ma & ID rác', function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.cartData['64b000000000000000000999']).to.be.undefined;",
+                  "    pm.expect(json.cartData['ghost-invalid-id']).to.be.undefined;",
+                  "});",
+                  "pm.test('Sản phẩm hợp lệ trong giỏ vẫn được giữ nguyên', function () {",
+                  "    if (prodY) {",
+                  "        pm.expect(json.cartData[prodY]).to.be.an('object');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
