@@ -51,18 +51,9 @@ Unikclo_QA_Testing/
 
 ## 3. Hướng dẫn thiết lập & chạy kiểm thử
 
-### Bước 1: Tạo file `.env` cá nhân
-Tạo file `.env` ở thư mục gốc của repo (file `.env` đã được chặn bởi `.gitignore`, **tuyệt đối không commit lên GitHub**) với các biến sau:
-
-```env
-TEST_BASE_URL=https://ecommerce-backend-ten-gold.vercel.app
-FRONTEND_URL=https://ecommerce-frontend-one-kappa.vercel.app
-ADMIN_URL=https://your-admin-site.vercel.app
-ADMIN_EMAIL=<email_admin>
-ADMIN_PASSWORD=<mat_khau_admin>
 ```
 
-### Bước 2: Chạy kiểm thử tự động Backend API — Module 01, 02, 03 (35 TC)
+### Chạy kiểm thử tự động Backend API — Module 01, 02, 03 (35 TC)
 ```powershell
 cd api-tests
 npm install
@@ -71,7 +62,7 @@ npm run test:m01-m03
 - Kết quả chạy tự động sinh báo cáo HTML tại: `api-tests/reports/Unikclo_API_Report_M01_M02_M03.html`.
 - Hoặc import trực tiếp `api-tests/collections/M01_M02_M03_Auth_Product_Cart.postman_collection.json` vào ứng dụng Postman Desktop.
 
-### Bước 3: Chạy kiểm thử tự động UI (Python + Pytest + Selenium)
+### Chạy kiểm thử tự động UI (Python + Pytest + Selenium)
 ```powershell
 cd ui-tests
 python -m venv .venv
@@ -81,13 +72,4 @@ pytest
 ```
 
 ---
-
-## 4. Quy trình làm việc nhóm trên GitHub
-1. Luôn kéo mới từ `main` và tạo nhánh riêng theo bảng phân công:
-   ```bash
-   git checkout main && git pull
-   git checkout -b test/m06-m08-m09-long
-   ```
-2. Chỉ chỉnh sửa/thêm file trong thư mục được giao của mình (tránh xung đột merge).
-3. Đặt tên commit rõ ràng (`test(m01-m03): ...`, `docs: ...`, `fix: ...`) và mở **Pull Request** vào `main`.
 
