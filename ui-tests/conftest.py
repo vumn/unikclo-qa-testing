@@ -24,7 +24,7 @@ def api_base_url():
     return os.getenv("TEST_BASE_URL", "https://ecommerce-backend-ten-gold.vercel.app").rstrip("/")
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture(scope="session")
 def driver():
     options = Options()
     if os.getenv("HEADLESS", "false").lower() == "true":
